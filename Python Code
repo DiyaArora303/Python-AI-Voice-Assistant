@@ -1,0 +1,57 @@
+import win32com.client
+import speech_recognition as sr
+import webbrowser
+import openai
+import datetime
+import os
+
+def say(text):
+    speaker = win32com.client.Dispatch("SAPI.SpVoice")
+    speaker.Speak(text)
+
+def takeCommand():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Listening...")
+        r.pause_threshold = 1
+        audio = r.listen(source)
+        try:
+            query = r.recognize_google(audio, language="en-in")
+            print(f"User said: {query}")
+            return query
+        except:
+            return "Some error occurred"
+
+
+sites = [["youtube", "https://www.youtube.com"],
+         ["wikipedia", "https://www.wikipedia.org"]]
+
+
+while True:
+    print("Waiting for command...")
+    query = takeCommand()
+
+    if "bye" in query.lower():
+        say("Goodbye!")
+        break
+
+    opened = False
+    for site in sites:
+        if f"open {site[0]}" in query.lower():
+            say(f"Opening {site[0]} diya...")
+            webbrowser.open(site[1])
+            opened = True
+            break
+    if "time" in query.lower():
+        strfTime=datetime.datetime.now().strftime("%H:%M:%S")
+        say(f"The time is {strfTime}")
+    if "open whatsapp" in query.lower():
+        say("Opening WhatsApp")
+        try:
+            os.system("start whatsapp:")
+        except:
+            say("WhatsApp is not found in the expected location.")
+        opened = True
+
+    if not opened:
+        say(query)
